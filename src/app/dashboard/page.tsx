@@ -4,15 +4,10 @@ import Link from 'next/link';
 import { getAuthHeader, useAuth } from '@/hooks/useAuth';
 import { useEffect, useState } from 'react';
 
-interface SearchTerm {
-  id: number;
-  term: string;
-}
-
 interface LinkData {
   id: number;
   url: string;
-  searchTerms: SearchTerm[];
+  searchTerms: Array<{ id: number; term: string }>;
   lastChecked: string | null;
   createdAt: string;
 }
@@ -25,7 +20,6 @@ export default function DashboardPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [url, setUrl] = useState('');
-  const [searchTermsInput, setSearchTermsInput] = useState('');
   const [fetchLoading, setFetchLoading] = useState(true);
 
   const refetchLinks = async () => {
@@ -68,23 +62,14 @@ export default function DashboardPage() {
     setFormLoading(true);
 
     try {
-      if (!url || !searchTermsInput) {
-        throw new Error('URL e termini di ricerca sono obbligatori');
-      }
-
-      const searchTerms = searchTermsInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter((t) => t);
-
-      if (searchTerms.length === 0) {
-        throw new Error('Almeno un termine di ricerca è richiesto');
+      if (!url) {
+        throw new Error('URL è obbligatorio');
       }
 
       const response = await fetch('/api/links', {
         method: 'POST',
         headers: getAuthHeader(token!),
-        body: JSON.stringify({ url, searchTerms }),
+        body: JSON.stringify({ url, searchTerms: [] }),
       });
 
       if (!response.ok) {
@@ -94,7 +79,6 @@ export default function DashboardPage() {
 
       setSuccess('Link aggiunto con successo!');
       setUrl('');
-      setSearchTermsInput('');
       setShowForm(false);
       await refetchLinks();
     } catch (err) {
@@ -208,25 +192,6 @@ export default function DashboardPage() {
                     />
                   </div>
 
-                  {/* Search Terms Textarea */}
-                  <div>
-                    <label htmlFor="searchTerms" className="block text-sm font-semibold text-purple-300 mb-2">
-                      Termini di ricerca (separati da virgola)
-                    </label>
-                    <textarea
-                      id="searchTerms"
-                      required
-                      value={searchTermsInput}
-                      onChange={(e) => setSearchTermsInput(e.target.value)}
-                      placeholder="es: Linux, Release, v1.0"
-                      rows={4}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-900/50 border border-purple-500/30 text-white placeholder-purple-400/50 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all resize-none"
-                    />
-                    <p className="mt-2 text-xs text-purple-400">
-                      I termini di ricerca verranno cercati nel contenuto della pagina
-                    </p>
-                  </div>
-
                   {/* Buttons */}
                   <div className="flex gap-4 pt-4">
                     <button
@@ -283,21 +248,6 @@ export default function DashboardPage() {
                       {link.url}
                     </a>
                   </h3>
-
-                  {/* Search Terms */}
-                  <div className="mb-4">
-                    <p className="text-xs font-semibold text-purple-300 mb-2 uppercase tracking-wide">Termini di ricerca:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {link.searchTerms.map((term) => (
-                        <span
-                          key={term.id}
-                          className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-purple-500/30 to-pink-600/30 text-purple-200 border border-purple-500/50"
-                        >
-                          {term.term}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
 
                   {/* Last Checked */}
                   {link.lastChecked && (
