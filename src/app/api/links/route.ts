@@ -51,19 +51,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!Array.isArray(searchTerms) || searchTerms.length === 0) {
-      return NextResponse.json(
-        { error: 'At least one search term is required' },
-        { status: 400 }
-      );
-    }
-
     const link = await prisma.itchLink.create({
       data: {
         url,
         userId,
         searchTerms: {
-          create: searchTerms.map((term: string) => ({ term })),
+          create: Array.isArray(searchTerms) && searchTerms.length > 0 
+            ? searchTerms.map((term: string) => ({ term }))
+            : [],
         },
       },
       include: {
