@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # URL di default
-BASE_URL="${1:-http://localhost:3001}"
+BASE_URL="${1:-http://localhost:3000}"
 
 # Carica le variabili d'ambiente
 if [ -f .env.local ]; then
