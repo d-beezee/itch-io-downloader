@@ -33,12 +33,12 @@ export async function POST(request: NextRequest) {
 🎉 Found on ${link.url}`;
 
             await sendTelegramMessage(message, link.url);
+            await prisma.itchLink.delete({
+              where: { id: link.id },
+            });
             foundCount++;
         }
 
-        await prisma.itchLink.delete({
-          where: { id: link.id },
-        });
 
         checkedCount++;
       } catch (error) {
